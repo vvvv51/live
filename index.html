@@ -3,45 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live</title>
+<title>tussy - Live</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0e0e10; color: #efeff1;
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0d10; color: #e8eaed;
     font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; overflow: hidden; }
-  #loading { position: fixed; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 18px; cursor: pointer; }
-  .spinner { width: 46px; height: 46px; border-radius: 50%;
-    border: 4px solid #2a2a2d; border-top-color: #9146ff; animation: spin 0.9s linear infinite; }
+  #top { height: 52px; display: flex; align-items: center; gap: 24px; padding: 0 18px;
+    background: #14171c; border-bottom: 1px solid #232830; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; letter-spacing: 0.3px; }
+  .brand svg { width: 26px; height: 26px; }
+  .nav { color: #9aa3ad; font-size: 14px; }
+  .nav b { color: #e8eaed; font-weight: 600; }
+  .search { margin-left: auto; margin-right: auto; width: 340px; max-width: 34vw; height: 32px; border-radius: 6px;
+    background: #0b0d10; border: 1px solid #2b313a; color: #6b7480; font-size: 13px; padding: 7px 12px; }
+  .login { padding: 6px 14px; border-radius: 6px; background: #1fd1b5; color: #04211c; font-size: 13px; font-weight: 700; }
+
+  #main { display: flex; height: calc(100% - 52px); }
+  #left { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-y: auto; }
+  #stage { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100vh - 52px - 110px); background: #000; flex: none; }
+  #loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 16px; cursor: pointer; background: #000; }
+  .spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid #232830; border-top-color: #1fd1b5;
+    animation: spin 0.9s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  #msg { font-size: 15px; color: #adadb8; }
-  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+  #msg { font-size: 15px; color: #9aa3ad; }
+  #player { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+  #cover { position: absolute; inset: 0; display: none; cursor: pointer; z-index: 2; }
+  #hint { position: absolute; left: 16px; bottom: 16px; padding: 7px 12px; border-radius: 6px;
+    background: rgba(0,0,0,0.72); font-size: 13px; }
+
+  #info { display: flex; align-items: center; gap: 14px; padding: 14px 18px; }
+  .avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #1fd1b5, #3a7bd5);
+    border: 3px solid #ff4d5e; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: #04211c; flex: none; }
+  .meta { min-width: 0; }
+  .name { font-weight: 700; font-size: 16px; }
+  .title { color: #c3c9d0; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .game { color: #1fd1b5; font-size: 13px; }
+  .right { margin-left: auto; text-align: right; flex: none; }
+  .live { display: inline-block; background: #ff4d5e; color: #fff; font-size: 11px; font-weight: 800;
+    padding: 2px 7px; border-radius: 4px; letter-spacing: 0.5px; }
+  .viewers { color: #ff4d5e; font-size: 14px; margin-top: 6px; font-weight: 600; }
+
+  #chat { width: 340px; flex: none; display: flex; flex-direction: column; background: #14171c; border-left: 1px solid #232830; }
+  #chathead { padding: 13px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: 0.8px;
+    color: #9aa3ad; border-bottom: 1px solid #232830; }
+  #msgs { flex: 1; overflow: hidden; padding: 8px 12px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 13.5px; line-height: 1.35; }
+  #msgs div { word-wrap: break-word; }
+  #msgs b { font-weight: 700; }
+  #chatbox { margin: 10px 12px 12px; padding: 10px 12px; border-radius: 6px; background: #0b0d10;
+    border: 1px solid #2b313a; color: #6b7480; font-size: 13px; }
+
+  @media (max-width: 820px) { #chat { display: none; } .search { display: none; } }
 </style>
 </head>
 <body>
-  <div id="loading">
-    <div class="spinner"></div>
-    <div id="msg">Connecting to stream...</div>
+  <div id="top">
+    <div class="brand">
+      <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#1fd1b5"/><polygon points="13,9 24,16 13,23" fill="#04211c"/></svg>
+      pulsecast
+    </div>
+    <div class="nav"><b>Following</b> &nbsp; Browse</div>
+    <div class="search">Search</div>
+    <div class="login">Log in</div>
   </div>
-  <iframe id="player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+
+  <div id="main">
+    <div id="left">
+      <div id="stage">
+        <div id="loading">
+          <div class="spinner"></div>
+          <div id="msg">Connecting to stream...</div>
+        </div>
+        <iframe id="player" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+        <div id="cover"><div id="hint">Click to unmute</div></div>
+      </div>
+      <div id="info">
+        <div class="avatar">T</div>
+        <div class="meta">
+          <div class="name">tussy</div>
+          <div class="title">chill stream, come hang out</div>
+          <div class="game">Just Chatting</div>
+        </div>
+        <div class="right">
+          <span class="live">LIVE</span>
+          <div class="viewers" id="viewers">1,284 viewers</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="chat">
+      <div id="chathead">STREAM CHAT</div>
+      <div id="msgs"></div>
+      <div id="chatbox">Send a message</div>
+    </div>
+  </div>
 
 <script>
+  var base = "https://www.youtube-nocookie.com/embed/48rz8udZBmQ?autoplay=1&rel=0";
   var started = false;
-  function start() {
+  var player = document.getElementById("player");
+  var cover = document.getElementById("cover");
+
+  function start(muted) {
     if (started) return;
     started = true;
-    var p = document.getElementById("player");
-    p.src = "https://www.youtube-nocookie.com/embed/48rz8udZBmQ?autoplay=1&rel=0";
-    p.style.display = "block";
+    player.src = muted ? base + "&mute=1" : base;
+    player.style.display = "block";
     document.getElementById("loading").style.display = "none";
+    if (muted) cover.style.display = "block";
   }
+
+  cover.addEventListener("click", function () {
+    cover.style.display = "none";
+    player.src = base;
+  });
+
+  document.getElementById("loading").addEventListener("click", function () { start(false); });
   setTimeout(function () { document.getElementById("msg").textContent = "Loading player..."; }, 1800);
-  setTimeout(function () {
-    document.querySelector(".spinner").style.display = "none";
-    var m = document.getElementById("msg");
-    m.textContent = "Click anywhere to join the stream";
-    m.style.color = "#efeff1";
-    m.style.fontSize = "20px";
-  }, 3500);
-  document.getElementById("loading").addEventListener("click", start);
+  setTimeout(function () { start(true); }, 3500);
+
+  var names = ["nightowl92", "kappa_king", "mellowfox", "zed_zero", "pixelpanda", "lunaticx", "grindset", "waffleboy", "tinyhat", "vexel", "oddjob", "casualcarl"];
+  var colors = ["#ff6b81", "#1fd1b5", "#ffb84d", "#6ea8ff", "#c07bff", "#7ddc6b", "#ff8a5c"];
+  var lines = ["hi chat", "LETS GOOO", "first time here", "audio is good", "lol", "this is great", "can you hear me?", "o7", "been waiting for this", "hello from poland", "no way", "W stream", "sound check", "chat is moving fast", "pog", "hiii", "love this", "wait what"];
+  var box = document.getElementById("msgs");
+
+  function addMsg() {
+    var d = document.createElement("div");
+    var n = names[Math.floor(Math.random() * names.length)];
+    var c = colors[Math.floor(Math.random() * colors.length)];
+    var l = lines[Math.floor(Math.random() * lines.length)];
+    d.innerHTML = '<b style="color:' + c + '">' + n + '</b>: ' + l;
+    box.appendChild(d);
+    while (box.children.length > 40) box.removeChild(box.firstChild);
+  }
+  function loopMsg() {
+    addMsg();
+    setTimeout(loopMsg, 600 + Math.random() * 1400);
+  }
+  for (var i = 0; i < 12; i++) addMsg();
+  loopMsg();
+
+  var v = 1284;
+  setInterval(function () {
+    v += Math.floor(Math.random() * 15) - 6;
+    document.getElementById("viewers").textContent = v.toLocaleString("en-US") + " viewers";
+  }, 2500);
 </script>
 </body>
 </html>
