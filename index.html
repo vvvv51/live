@@ -34,7 +34,13 @@
     document.getElementById("loading").style.display = "none";
   }
   setTimeout(function () { document.getElementById("msg").textContent = "Loading player..."; }, 1800);
-  setTimeout(start, 3500);
+  setTimeout(function () {
+    document.querySelector(".spinner").style.display = "none";
+    var m = document.getElementById("msg");
+    m.textContent = "Click anywhere to join the stream";
+    m.style.color = "#efeff1";
+    m.style.fontSize = "20px";
+  }, 3500);
   document.getElementById("loading").addEventListener("click", start);
 </script>
 </body>
